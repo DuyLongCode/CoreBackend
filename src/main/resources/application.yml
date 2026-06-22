@@ -1,0 +1,62 @@
+server:
+  # Trust X-Forwarded-* from Nginx (Option B: /api/* at edge)
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: CoreBackend
+
+  # Postgres — local: docker run -d --name postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=corebackend -p 5432:5432 postgres:16
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/corebackend}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    properties:
+      hibernate:
+        default_schema: public
+
+  # Kafka — point at your broker (local: docker run -p 9092:9092 apache/kafka)
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: core-backend
+      auto-offset-reset: earliest
+
+  # Redis — local: docker run -d --name redis -p 6379:6379 redis:7
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  # SMTP — prod profile uses SmtpEmailSender. Local capture: Mailpit on port 1025
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# MinIO (S3-compatible) — local: docker run -d --name minio -p 9000:9000 -p 9001:9001 \
+#   -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin quay.io/minio/minio server /data --console-address ":9001"
+app:
+  mail:
+    from: ${MAIL_FROM:${MAIL_USERNAME:noreply@localhost}}
+  storage:
+    enabled: ${STORAGE_ENABLED:false}
+    endpoint: ${STORAGE_ENDPOINT:http://localhost:9000}
+    region: ${STORAGE_REGION:us-east-1}
+    bucket: ${STORAGE_BUCKET:corebackend}
+    access-key: ${STORAGE_ACCESS_KEY:minioadmin}
+    secret-key: ${STORAGE_SECRET_KEY:minioadmin}
