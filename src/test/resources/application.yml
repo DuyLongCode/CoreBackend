@@ -6,3 +6,15 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+
+app:
+  security:
+    jwt:
+      secret: test-secret-at-least-32-characters-long
+      expiration-minutes: 60
+    bootstrap-user:
+      id: 00000000-0000-0000-0000-000000000099
+      email: test@localhost
+      password: testpass
+      full-name: Test User
+      roles: ADMIN

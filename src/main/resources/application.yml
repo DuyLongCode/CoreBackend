@@ -1,16 +1,16 @@
 server:
   # Trust X-Forwarded-* from Nginx (Option B: /api/* at edge)
   forward-headers-strategy: framework
+  port: ${SERVER_PORT:8081}
 
 spring:
   application:
     name: CoreBackend
-
-  # Postgres — local: docker run -d --name postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=corebackend -p 5432:5432 postgres:16
+  # Postgres — local LAN: 192.168.22.111 / duylongdb (override via DB_* env in prod)
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/corebackend}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
+    url: ${DB_URL:jdbc:postgresql://192.168.22.111:5432/duylongdb}
+    username: ${DB_USERNAME:duylong}
+    password: ${DB_PASSWORD:duylongadminpass}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:10}
 
@@ -51,6 +51,16 @@ spring:
 # MinIO (S3-compatible) — local: docker run -d --name minio -p 9000:9000 -p 9001:9001 \
 #   -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin quay.io/minio/minio server /data --console-address ":9001"
 app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:dev-secret-change-in-prod-min-32-chars!!}
+      expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+    bootstrap-user:
+      id: ${CORE_LOGIN_USER_ID:00000000-0000-0000-0000-000000000001}
+      email: ${CORE_LOGIN_EMAIL:admin@localhost}
+      password: ${CORE_LOGIN_PASSWORD:admin}
+      full-name: Core Admin
+      roles: ADMIN
   mail:
     from: ${MAIL_FROM:${MAIL_USERNAME:noreply@localhost}}
   storage:
